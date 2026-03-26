@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DortSMP - متجر الرتب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Noto+Kufi+Arabic:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue: #1a8cff;
+      --blue-bright: #29a3ff;
+      --blue-dark: #0d5fa8;
+      --cyan: #00e5ff;
+      --bg: #0a0f1e;
+      --card-bg: #0e1628;
+      --card-border: #1c3260;
+      --text: #e8f0ff;
+      --muted: #7a9cc8;
+      --gold: #ffd700;
+      --green: #00ff88;
+
+      /* Key Colors */
+      --common: #22c55e;
+      --common-dark: #15803d;
+      --common-glow: rgba(34,197,94,0.35);
+
+      --gold-key: #eab308;
+      --gold-key-dark: #a16207;
+      --gold-key-glow: rgba(234,179,8,0.35);
+
+      --prime: #38bdf8;
+      --prime-dark: #0369a1;
+      --prime-glow: rgba(56,189,248,0.35);
+
+      --crimson: #ef4444;
+      --crimson-dark: #991b1b;
+      --crimson-glow: rgba(239,68,68,0.35);
+
+      --amethyst: #a855f7;
+      --amethyst-dark: #6b21a8;
+      --amethyst-glow: rgba(168,85,247,0.35);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Kufi Arabic', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(26,140,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,140,255,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 500px;
+      background: radial-gradient(ellipse, rgba(26,140,255,0.15) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(10,15,30,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(26,140,255,0.2);
+    }
+
+    .nav-logo {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      text-shadow: 0 0 20px var(--blue);
+    }
+
+    .nav-logo span { color: var(--cyan); }
+
+    .nav-address {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      color: var(--cyan);
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.25);
+      padding: 6px 16px;
+      border-radius: 6px;
+      letter-spacing: 1px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--blue-bright); }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 60px;
+      padding: 70px 60px 50px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .hero-text { flex: 1; }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(26,140,255,0.12);
+      border: 1px solid rgba(26,140,255,0.35);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 4px;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 4rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #fff;
+      text-shadow: 0 0 40px rgba(26,140,255,0.5);
+      margin-bottom: 12px;
+    }
+
+    .hero-title span { color: var(--cyan); }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 420px;
+    }
+
+    .hero-img-wrap {
+      flex: 0 0 380px;
+      position: relative;
+    }
+
+    .hero-img-wrap img {
+      width: 100%;
+      border-radius: 16px;
+      border: 2px solid rgba(26,140,255,0.3);
+      box-shadow: 0 0 40px rgba(26,140,255,0.25), 0 20px 60px rgba(0,0,0,0.5);
+      display: block;
+    }
+
+    .section {
+      position: relative;
+      z-index: 1;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 20px 60px 80px;
+    }
+
+    .section-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .section-line {
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      border-radius: 2px;
+      margin-bottom: 36px;
+    }
+
+    .ranks-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .rank-card {
+      background: linear-gradient(90deg, #1a8cff 0%, #1a8cff 70%, #0d6fd4 100%);
+      border-radius: 20px;
+      padding: 32px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 8px 40px rgba(26,140,255,0.3);
+    }
+
+    .rank-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 56px rgba(26,140,255,0.45);
+    }
+
+    .rank-card-left { flex: 1; }
+
+    .rank-title-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+
+    .rank-icon-img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
+    }
+
+    .rank-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+      line-height: 1;
+    }
+
+    .rank-duration {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 20px;
+      padding-left: 2px;
+    }
+
+    .rank-perks {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rank-perks li {
+      font-size: 0.95rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .rank-perks li::before {
+      content: '+';
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-right: 4px;
+    }
+
+    .rank-char {
+      flex: 0 0 220px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      height: 220px;
+    }
+
+    .rank-char img {
+      height: 220px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.4));
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .rank-corner-cube {
+      position: absolute;
+      bottom: 28px;
+      right: 36px;
+      width: 60px;
+      height: 60px;
+    }
+
+    .cube-face {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+    }
+
+    .cube-top {
+      background: #d0d8e8;
+      transform: rotate(-30deg) skewX(-30deg) scaleY(0.864) translateX(18px) translateY(-18px);
+      top: 0;
+      left: 0;
+    }
+
+    .cube-left {
+      background: #8a9ab8;
+      transform: skewY(-30deg) scaleX(0.5) translateX(-18px) translateY(18px);
+      bottom: 0;
+      left: 0;
+    }
+
+    .cube-right {
+      background: #b0bdd4;
+      transform: skewY(30deg) scaleX(0.5) translateX(18px) translateY(18px);
+      bottom: 0;
+      right: 0;
+    }
+
+    .server-badge-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+
+    .server-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .server-badge img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 16px rgba(26,140,255,0.5));
+    }
+
+    .server-badge-label {
+      background: rgba(15,20,35,0.9);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 8px 22px;
+      border-radius: 8px;
+    }
+
+    /* ===== KEYS SECTION ===== */
+    .keys-section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+
+    .keys-icon {
+      font-size: 1.6rem;
+    }
+
+    .keys-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 22px;
+    }
+
+    .key-card {
+      border-radius: 18px;
+      padding: 28px 24px 24px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+    }
+
+    .key-card:hover {
+      transform: translateY(-6px);
+    }
+
+    /* Key card color variants */
+    .key-card.common {
+      background: linear-gradient(145deg, #166534 0%, #15803d 60%, #16a34a 100%);
+      border: 1px solid rgba(34,197,94,0.4);
+      box-shadow: 0 8px 36px var(--common-glow);
+    }
+    .key-card.common:hover { box-shadow: 0 16px 52px rgba(34,197,94,0.55); }
+
+    .key-card.gold {
+      background: linear-gradient(145deg, #78350f 0%, #a16207 60%, #ca8a04 100%);
+      border: 1px solid rgba(234,179,8,0.4);
+      box-shadow: 0 8px 36px var(--gold-key-glow);
+    }
+    .key-card.gold:hover { box-shadow: 0 16px 52px rgba(234,179,8,0.55); }
+
+    .key-card.prime {
+      background: linear-gradient(145deg, #0c4a6e 0%, #0369a1 60%, #0284c7 100%);
+      border: 1px solid rgba(56,189,248,0.4);
+      box-shadow: 0 8px 36px var(--prime-glow);
+    }
+    .key-card.prime:hover { box-shadow: 0 16px 52px rgba(56,189,248,0.55); }
+
+    .key-card.crimson {
+      background: linear-gradient(145deg, #7f1d1d 0%, #991b1b 60%, #b91c1c 100%);
+      border: 1px solid rgba(239,68,68,0.4);
+      box-shadow: 0 8px 36px var(--crimson-glow);
+    }
+    .key-card.crimson:hover { box-shadow: 0 16px 52px rgba(239,68,68,0.55); }
+
+    .key-card.amethyst {
+      background: linear-gradient(145deg, #4a1d96 0%, #6b21a8 60%, #7e22ce 100%);
+      border: 1px solid rgba(168,85,247,0.4);
+      box-shadow: 0 8px 36px var(--amethyst-glow);
+    }
+    .key-card.amethyst:hover { box-shadow: 0 16px 52px rgba(168,85,247,0.55); }
+
+    /* Shiny overlay */
+    .key-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+      border-radius: 18px 18px 0 0;
+      pointer-events: none;
+    }
+
+    /* Glow orb behind key */
+    .key-card::after {
+      content: '';
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.25;
+      filter: blur(28px);
+    }
+
+    .key-card.common::after  { background: #22c55e; }
+    .key-card.gold::after    { background: #eab308; }
+    .key-card.prime::after   { background: #38bdf8; }
+    .key-card.crimson::after { background: #ef4444; }
+    .key-card.amethyst::after{ background: #a855f7; }
+
+    .key-icon-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-svg {
+      width: 64px;
+      height: 64px;
+      animation: key-float 3.5s ease-in-out infinite;
+      filter: drop-shadow(0 4px 14px rgba(0,0,0,0.5));
+    }
+
+    @keyframes key-float {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-8px) rotate(5deg); }
+    }
+
+    .key-card:nth-child(2) .key-svg { animation-delay: -0.7s; }
+    .key-card:nth-child(3) .key-svg { animation-delay: -1.4s; }
+    .key-card:nth-child(4) .key-svg { animation-delay: -2.1s; }
+    .key-card:nth-child(5) .key-svg { animation-delay: -2.8s; }
+
+    .key-name {
+      position: relative;
+      z-index: 1;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+      letter-spacing: 1px;
+    }
+
+    .key-rarity {
+      position: relative;
+      z-index: 1;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    .key-card.common  .key-rarity { background: rgba(34,197,94,0.25);  color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+    .key-card.gold    .key-rarity { background: rgba(234,179,8,0.25);  color: #fde68a; border: 1px solid rgba(234,179,8,0.4); }
+    .key-card.prime   .key-rarity { background: rgba(56,189,248,0.25); color: #bae6fd; border: 1px solid rgba(56,189,248,0.4); }
+    .key-card.crimson .key-rarity { background: rgba(239,68,68,0.25);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .key-card.amethyst.key-rarity { background: rgba(168,85,247,0.25); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4); }
+    .key-card.amethyst .key-rarity { background: rgba(168,85,247,0.25); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4); }
+
+    .key-price {
+      position: relative;
+      z-index: 1;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      letter-spacing: 1px;
+    }
+
+    .key-price span {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      font-weight: 600;
+    }
+
+    .key-buy-btn {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 10px 0;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .key-buy-btn:hover {
+      transform: scale(1.04);
+      filter: brightness(1.2);
+      background: rgba(255,255,255,0.28);
+    }
+
+    .key-buy-btn:active { transform: scale(0.98); }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5,8,20,0.82);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-box {
+      background: #0e1628;
+      border: 1px solid rgba(26,140,255,0.35);
+      border-radius: 20px;
+      padding: 40px 36px 32px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(26,140,255,0.25), 0 30px 80px rgba(0,0,0,0.6);
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.25s;
+    }
+
+    .modal-overlay.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-icon { font-size: 2.8rem; margin-bottom: 12px; }
+
+    .modal-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .modal-desc {
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .modal-desc strong { color: var(--cyan); }
+
+    .modal-discord-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #5865F2;
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 12px 28px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .modal-discord-btn:hover {
+      background: #4752C4;
+      transform: scale(1.04);
+    }
+
+    .modal-close {
+      display: block;
+      margin: 16px auto 0;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: 'Noto Kufi Arabic', sans-serif;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover { color: #fff; }
+
+    .key-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: particle-rise 4s ease-in infinite;
+    }
+
+    .key-card.common  .particle { background: #86efac; }
+    .key-card.gold    .particle { background: #fde68a; }
+    .key-card.prime   .particle { background: #bae6fd; }
+    .key-card.crimson .particle { background: #fca5a5; }
+    .key-card.amethyst .particle { background: #d8b4fe; }
+
+    .particle:nth-child(1) { left: 20%; animation-delay: 0s; }
+    .particle:nth-child(2) { left: 50%; animation-delay: 1.2s; }
+    .particle:nth-child(3) { left: 75%; animation-delay: 2.4s; }
+
+    @keyframes particle-rise {
+      0%   { transform: translateY(100%); opacity: 0; }
+      20%  { opacity: 0.8; }
+      100% { transform: translateY(-120px); opacity: 0; }
+    }
+
+    /* ===== SECTION DIVIDER ===== */
+    .section-divider {
+      position: relative;
+      z-index: 1;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 60px 10px;
+    }
+
+    .divider-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(26,140,255,0.3), transparent);
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 30px;
+      border-top: 1px solid rgba(26,140,255,0.15);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer span { color: var(--blue-bright); }
+
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; flex-wrap: wrap; gap: 12px; }
+      .hero { flex-direction: column; padding: 40px 24px 30px; gap: 30px; }
+      .hero-img-wrap { flex: unset; width: 100%; }
+      .section { padding: 20px 24px 60px; }
+      .section-divider { padding: 0 24px 10px; }
+      .hero-title { font-size: 2.6rem; }
+      .keys-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 500px) {
+      .keys-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+      .key-card { padding: 20px 14px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Dort<span>SMP</span></div>
+  <div class="nav-address">DortSMP.minetro.vip</div>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#">Ranks</a></li>
+    <li><a href="#">Support</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-text">
+    <h1 class="hero-title">DortSMP<br/><span>Store</span></h1>
+    <p class="hero-sub">
+      Dort SMP is a Minecraft Server where you try to become rich by selling any item in the game.
+    </p>
+  </div>
+  <div class="hero-img-wrap">
+    <img src="pic/Dortsmp2.png" alt="DortSMP Server" />
+  </div>
+</div>
+
+<!-- RANKS SECTION -->
+<div class="section">
+
+  <div class="server-badge-wrap">
+    <div class="server-badge">
+      <img src="pic/Dortsmp2.png" alt="DortSMP Logo"/>
+      <div class="server-badge-label">DORTSMP.MINETRO.VIP</div>
+    </div>
+  </div>
+
+  <div class="ranks-grid">
+    <div class="rank-card">
+      <div class="rank-card-left">
+        <div class="rank-title-row">
+          <img class="rank-icon-img" src="pic/Dortsmp2.png" alt="DortSMP Logo"/>
+          <div class="rank-name">Dort+ Rank</div>
+        </div>
+        <div class="rank-duration">(30 Day Subscription)</div>
+        <ul class="rank-perks">
+          <li>3 Homes</li>
+          <li>/hide (scrambles username)</li>
+          <li>10M Money in game</li>
+          <li>Priority Queue</li>
+        </ul>
+      </div>
+      <div class="rank-char">
+        <img src="https://cdn.tebex.io/store/996084/templates/122940/assets/e5691476dd3033924a6e0478b1bdb6f168484383.png" alt="char"/>
+      </div>
+      <div class="rank-corner-cube">
+        <div class="cube-face cube-top"></div>
+        <div class="cube-face cube-left"></div>
+        <div class="cube-face cube-right"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="section-divider"><div class="divider-line"></div></div>
+
+<!-- KEYS SECTION -->
+<div class="section">
+  <div class="keys-section-title-wrap">
+  </div>
+
+  <div class="keys-grid">
+
+    <!-- Common Key -->
+    <div class="key-card common">
+      <div class="key-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+      </div>
+      <div class="key-icon-wrap">
+        <svg class="key-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="14" stroke="#86efac" stroke-width="4" fill="rgba(34,197,94,0.2)"/>
+          <circle cx="22" cy="22" r="7" fill="#22c55e" opacity="0.8"/>
+          <line x1="32" y1="28" x2="56" y2="44" stroke="#86efac" stroke-width="4" stroke-linecap="round"/>
+          <line x1="48" y1="38" x2="48" y2="46" stroke="#86efac" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="54" y1="42" x2="54" y2="50" stroke="#86efac" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="key-name">Common Key</div>
+      <div class="key-rarity">Common</div>
+      <div class="key-price">5 <span>جنيه</span></div>
+      <button class="key-buy-btn" onclick="openBuyModal('Common Key', '5 جنيه مصري')"> BUY</button>
+    </div>
+
+    <!-- Gold Key -->
+    <div class="key-card gold">
+      <div class="key-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+      </div>
+      <div class="key-icon-wrap">
+        <svg class="key-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="14" stroke="#fde68a" stroke-width="4" fill="rgba(234,179,8,0.2)"/>
+          <circle cx="22" cy="22" r="7" fill="#eab308" opacity="0.9"/>
+          <line x1="32" y1="28" x2="56" y2="44" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+          <line x1="48" y1="38" x2="48" y2="46" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="54" y1="42" x2="54" y2="50" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Stars -->
+          <polygon points="22,4 23.5,9 28,9 24.5,12 26,17 22,14 18,17 19.5,12 16,9 20.5,9" fill="#fde68a" opacity="0.7" transform="scale(0.5) translate(16,0)"/>
+        </svg>
+      </div>
+      <div class="key-name">Gold Key</div>
+      <div class="key-rarity">Rare</div>
+      <div class="key-price">20 <span>جنيه</span></div>
+      <button class="key-buy-btn" onclick="openBuyModal('Gold Key', '20 جنيه مصري')">BUY</button>
+    </div>
+
+    <!-- Prime Key -->
+    <div class="key-card prime">
+      <div class="key-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+      </div>
+      <div class="key-icon-wrap">
+        <svg class="key-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="14" stroke="#bae6fd" stroke-width="4" fill="rgba(56,189,248,0.2)"/>
+          <circle cx="22" cy="22" r="7" fill="#38bdf8" opacity="0.9"/>
+          <line x1="32" y1="28" x2="56" y2="44" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+          <line x1="48" y1="38" x2="48" y2="46" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="54" y1="42" x2="54" y2="50" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Diamond shape -->
+          <polygon points="22,8 26,14 22,20 18,14" fill="#bae6fd" opacity="0.7" transform="scale(0.5) translate(16,-4)"/>
+        </svg>
+      </div>
+      <div class="key-name">Prime Key</div>
+      <div class="key-rarity">Epic</div>
+      <div class="key-price">70 <span>جنيه</span></div>
+      <button class="key-buy-btn" onclick="openBuyModal('Prime Key', '70 جنيه مصري')">BUY</button>
+    </div>
+
+    <!-- Crimson Key -->
+    <div class="key-card crimson">
+      <div class="key-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+      </div>
+      <div class="key-icon-wrap">
+        <svg class="key-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="14" stroke="#fca5a5" stroke-width="4" fill="rgba(239,68,68,0.2)"/>
+          <circle cx="22" cy="22" r="7" fill="#ef4444" opacity="0.9"/>
+          <line x1="32" y1="28" x2="56" y2="44" stroke="#fca5a5" stroke-width="4" stroke-linecap="round"/>
+          <line x1="48" y1="38" x2="48" y2="46" stroke="#fca5a5" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="54" y1="42" x2="54" y2="50" stroke="#fca5a5" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Flame shape -->
+          <path d="M22 6 C24 10 26 12 24 16 C22 12 20 10 22 6Z" fill="#fca5a5" opacity="0.75" transform="scale(0.55) translate(16,-2)"/>
+        </svg>
+      </div>
+      <div class="key-name">Crimson Key</div>
+      <div class="key-rarity">Legendary</div>
+      <div class="key-price">50 <span>جنيه</span></div>
+      <button class="key-buy-btn" onclick="openBuyModal('Crimson Key', '50 جنيه مصري')"> BUY</button>
+    </div>
+
+    <!-- Amethyst Key -->
+    <div class="key-card amethyst">
+      <div class="key-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+      </div>
+      <div class="key-icon-wrap">
+        <svg class="key-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="14" stroke="#d8b4fe" stroke-width="4" fill="rgba(168,85,247,0.2)"/>
+          <circle cx="22" cy="22" r="7" fill="#a855f7" opacity="0.9"/>
+          <line x1="32" y1="28" x2="56" y2="44" stroke="#d8b4fe" stroke-width="4" stroke-linecap="round"/>
+          <line x1="48" y1="38" x2="48" y2="46" stroke="#d8b4fe" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="54" y1="42" x2="54" y2="50" stroke="#d8b4fe" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Crystal shape -->
+          <polygon points="22,6 26,12 24,20 20,20 18,12" fill="#d8b4fe" opacity="0.7" transform="scale(0.5) translate(16,-3)"/>
+        </svg>
+      </div>
+      <div class="key-name">Amethyst Key</div>
+      <div class="key-rarity">Mythic</div>
+      <div class="key-price">50 <span>جنيه</span></div>
+      <button class="key-buy-btn" onclick="openBuyModal('Amethyst Key', '50 جنيه مصري')">BUY</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- BUY MODAL -->
+<div class="modal-overlay" id="buyModal" onclick="closeBuyModalOutside(event)">
+  <div class="modal-box">
+    <div class="modal-icon">🗝️</div>
+    <div class="modal-title" id="modalKeyName">Common Key</div>
+    <div class="modal-desc">
+      سعر هذا المفتاح: <strong id="modalKeyPrice">5 جنيه مصري</strong><br/><br/>
+      لإتمام عملية الشراء، يجب عليك <strong>فتح تذكرة</strong> في سيرفر الديسكورد الخاص بنا وسيقوم الفريق بمساعدتك.
+    </div>
+    <a href="https://discord.gg/UXrdjusmGA" target="_blank" class="modal-discord-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.034.055a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      افتح تذكرة في الديسكورد
+    </a>
+    <button class="modal-close" onclick="closeBuyModal()">✕ إغلاق</button>
+  </div>
+</div>
+
+<script>
+  function openBuyModal(keyName, keyPrice) {
+    document.getElementById('modalKeyName').textContent = keyName;
+    document.getElementById('modalKeyPrice').textContent = keyPrice;
+    document.getElementById('buyModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeBuyModal() {
+    document.getElementById('buyModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeBuyModalOutside(e) {
+    if (e.target === document.getElementById('buyModal')) closeBuyModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBuyModal(); });
+</script>
+
+<footer>
+  All rights reserved © 2025 — <span>DortSMP.minetro.vip</span>
+</footer>
+
+</body>
+</html>
